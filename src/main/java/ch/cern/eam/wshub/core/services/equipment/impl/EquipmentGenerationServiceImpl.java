@@ -236,6 +236,17 @@ public class EquipmentGenerationServiceImpl implements EquipmentGenerationServic
                 equipmentGeneration.setEquipmentAssignedToCode(inforEquipmentGeneration.getEquipmentDetails().getASSIGNEDTO().getPERSONCODE());
                 equipmentGeneration.setEquipmentAssignedToDesc(inforEquipmentGeneration.getEquipmentDetails().getASSIGNEDTO().getDESCRIPTION());
             }
+
+            if(equipmentDetails.getSTOREID() != null){
+                equipmentGeneration.setStoreCode(equipmentDetails.getSTOREID().getSTORECODE());
+            }
+            equipmentGeneration.setBinCode(equipmentDetails.getBIN());
+            if(equipmentDetails.getLOTID() != null){
+                equipmentGeneration.setLotCode(equipmentDetails.getLOTID().getLOTCODE());
+            }
+            if(equipmentDetails.getPARTID() != null){
+                equipmentGeneration.setPartCode(equipmentDetails.getPARTID().getPARTCODE());
+            }
         }
 
         if(inforEquipmentGeneration.getCommissioningWorkOrderDetails() != null) {
@@ -273,6 +284,13 @@ public class EquipmentGenerationServiceImpl implements EquipmentGenerationServic
                 equipmentGeneration.setCommissioningWOLocationCode(inforEquipmentGeneration.getCommissioningWorkOrderDetails().getLOCATIONID().getLOCATIONCODE());
                 equipmentGeneration.setCommissioningWOLocationDesc(inforEquipmentGeneration.getCommissioningWorkOrderDetails().getLOCATIONID().getDESCRIPTION());
             }
+        }
+
+        if(inforEquipmentGeneration.getCreateEquipmentStructure() != null) {
+            CreateEquipmentStructure createEquipmentStructure = inforEquipmentGeneration.getCreateEquipmentStructure();
+            equipmentGeneration.setTopLevelOnly(createEquipmentStructure.getTOPLEVELONLY());
+            equipmentGeneration.setAllDependent(createEquipmentStructure.getALLDEPENDENT());
+            equipmentGeneration.setAllCostRollup(createEquipmentStructure.getALLCOSTROLLUP());
         }
 
         if( inforEquipmentGeneration.getCopyData() != null ) {
@@ -482,6 +500,31 @@ public class EquipmentGenerationServiceImpl implements EquipmentGenerationServic
             equipmentDetails.setEQUIPMENTSTATUS(statusType);
         }
 
+        if(equipmentGeneration.getStoreCode() != null){
+            STOREID_Type storeidType = new STOREID_Type();
+            storeidType.setSTORECODE(equipmentGeneration.getStoreCode().trim().toUpperCase());
+            storeidType.setORGANIZATIONID(tools.getOrganization(context));
+            equipmentDetails.setSTOREID(storeidType);
+        }
+
+        if(equipmentGeneration.getLotCode() != null){
+            LOTID_Type lotidType = new LOTID_Type();
+            lotidType.setLOTCODE(equipmentGeneration.getLotCode());
+            lotidType.setORGANIZATIONID(tools.getOrganization(context));
+            equipmentDetails.setLOTID(lotidType);
+        }
+
+        if(equipmentGeneration.getBinCode() != null){
+            equipmentDetails.setBIN(equipmentGeneration.getBinCode());
+        }
+
+        if(equipmentGeneration.getPartCode() != null){
+            PARTID_Type partidType = new PARTID_Type();
+            partidType.setPARTCODE(equipmentGeneration.getPartCode().trim().toUpperCase());
+            partidType.setORGANIZATIONID(tools.getOrganization(context));
+            equipmentDetails.setPARTID(partidType);
+        }
+
         if(equipmentGeneration.getCommissionDate() != null){
             equipmentDetails.setCOMMISSIONDATE(tools.getDataTypeTools().encodeInforDate(equipmentGeneration.getCommissionDate(), "Commission Date"));
         }
@@ -677,6 +720,24 @@ public class EquipmentGenerationServiceImpl implements EquipmentGenerationServic
 
         if(copyData != null){
             inforEquipmentGeneration.setCopyData(copyData);
+        }
+
+        if(equipmentGeneration.getTopLevelOnly() != null
+                || equipmentGeneration.getAllDependent() != null
+                || equipmentGeneration.getAllCostRollup() != null){
+            CreateEquipmentStructure createEquipmentStructure = inforEquipmentGeneration.getCreateEquipmentStructure() != null
+                    ? inforEquipmentGeneration.getCreateEquipmentStructure()
+                    : new CreateEquipmentStructure();
+            if(equipmentGeneration.getTopLevelOnly() != null){
+                createEquipmentStructure.setTOPLEVELONLY(equipmentGeneration.getTopLevelOnly());
+            }
+            if(equipmentGeneration.getAllDependent() != null){
+                createEquipmentStructure.setALLDEPENDENT(equipmentGeneration.getAllDependent());
+            }
+            if(equipmentGeneration.getAllCostRollup() != null){
+                createEquipmentStructure.setALLCOSTROLLUP(equipmentGeneration.getAllCostRollup());
+            }
+            inforEquipmentGeneration.setCreateEquipmentStructure(createEquipmentStructure);
         }
 
     }
