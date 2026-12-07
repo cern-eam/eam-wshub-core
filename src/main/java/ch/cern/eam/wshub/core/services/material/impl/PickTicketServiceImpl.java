@@ -120,6 +120,11 @@ public class PickTicketServiceImpl implements PickTicketService {
 
         addPickListPart.getPickListPart().setPICKLISTPARTID(picklist_type);
 
+        StandardUserDefinedFields userDefinedFields = pickTicketPartParam.getUserDefinedFields();
+        if (userDefinedFields != null) {
+            addPickListPart.getPickListPart().setStandardUserDefinedFields(userDefinedFields);
+        }
+
         MP1223_AddPickListPart_001_Result result =
             tools.performInforOperation(context, inforws::addPickListPartOp, addPickListPart);
         return result.toString();
